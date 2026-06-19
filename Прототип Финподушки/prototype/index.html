@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ФинПодушка — прототип клиентского пути</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f3f4f6; --white:#fff; --ink:#1f242e; --sub:#6c6d78;
+    --line:#e3e7ec; --green:#3a9e4a; --green-bg:#e9f6ec; --blue:#63b1f3;
+    --cont:#f1f1f2; --red:#EB0029; --orange:#FF5A1F; --orange-bg:#fff1ea;
+    --gold:#F2C14E; --gold-bg:#fff8e8; --amber:#E8930C; --amber-bg:#fff3df;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  body{margin:0; background:#0e1118; font-family:'Roboto',-apple-system,sans-serif; color:var(--ink);
+    min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:22px 12px 60px;}
+  h1,h2,h3,.head-font{font-family:'Manrope','Roboto',sans-serif;}
+
+  /* icons */
+  .i{display:inline-block; vertical-align:middle; color:inherit; width:24px; height:24px; flex:none;}
+
+  .topbar{display:flex; gap:8px; margin-bottom:16px; align-items:center;}
+  .chip{font-family:'Manrope',sans-serif; font-size:13px; font-weight:700; color:#aab1c2;
+    background:#1a1f2b; border:1px solid #2a3140; padding:8px 14px; border-radius:30px; cursor:pointer; transition:.15s;}
+  .chip.active{background:#fff; color:#1f242e; border-color:#fff;}
+  .chip small{display:block; font-size:10px; font-weight:600; opacity:.6;}
+
+  .phone{width:378px; height:792px; background:var(--bg); border-radius:34px; overflow:hidden;
+    position:relative; box-shadow:0 24px 70px rgba(0,0,0,.5); border:9px solid #11141c;}
+  .screen{position:absolute; inset:0; display:none; flex-direction:column; overflow-y:auto; background:var(--bg);}
+  .screen.show{display:flex;}
+  .screen::-webkit-scrollbar{width:0;}
+
+  .hdr{position:sticky; top:0; z-index:5; background:var(--white); padding:8px 10px 8px 12px;
+    display:flex; align-items:center; justify-content:space-between; border-radius:0 0 16px 16px;}
+  .iconbtn{width:40px; height:40px; display:flex; align-items:center; justify-content:center; color:var(--ink); cursor:pointer;}
+  .pagetitle{font-size:24px; font-weight:600; padding:14px 16px 4px;}
+  .content{padding:8px 16px 90px; display:flex; flex-direction:column; gap:20px;}
+
+  .seg{display:flex; gap:4px; background:var(--line); border-radius:12px; padding:4px;}
+  .seg div{flex:1; text-align:center; font-size:14px; padding:9px 4px; border-radius:9px; color:var(--ink); font-weight:400;}
+  .seg div.on{background:#fff; font-weight:500;}
+
+  .card{background:var(--white); border-radius:16px; padding:16px;}
+  .lab{font-size:14px; color:var(--sub);}
+  .bal{font-size:24px; font-weight:500; line-height:1.25;}
+  .bal-row{display:flex; justify-content:space-between; align-items:flex-start;}
+  .pill{display:inline-flex; align-items:center; gap:4px; border:1px solid var(--line); border-radius:30px;
+    padding:4px 10px; font-size:14px; color:var(--green); white-space:nowrap;}
+  .pos{color:var(--green); font-size:14px; font-weight:500;}
+
+  .chart{display:flex; align-items:flex-end; gap:2px; height:120px; margin-top:14px;}
+  .chart .bar{flex:1; display:flex; flex-direction:column; justify-content:flex-end; height:100%;}
+  .chart .bar .b{width:100%; background:var(--blue); border-radius:2px 2px 0 0;}
+  .chart .bar .c{width:100%; background:var(--green); border-radius:2px 2px 0 0;}
+
+  .actions{display:flex; gap:12px;}
+  .act{flex:1; background:var(--white); border-radius:16px; padding:14px; display:flex; flex-direction:column; align-items:center; gap:8px;}
+  .act .circ{width:40px; height:40px; border-radius:50%; background:var(--cont); display:flex; align-items:center; justify-content:center; color:var(--ink);}
+  .act span{font-size:14px; font-weight:500;}
+
+  .sectitle{font-size:20px; font-weight:600; display:flex; justify-content:space-between; align-items:center;}
+  .sectitle .link{font-size:14px; color:var(--sub); font-weight:500; font-family:'Roboto'; display:inline-flex; align-items:center; gap:2px;}
+
+  .listcard{background:var(--white); border-radius:16px; padding:16px; display:flex; gap:12px; align-items:center;}
+  .listcard .ic{width:40px; height:40px; border-radius:12px; background:var(--cont); display:flex; align-items:center; justify-content:center; color:var(--sub); flex:none;}
+  .listcard .t{font-size:16px; font-weight:700; font-family:'Manrope';}
+  .listcard .d{font-size:14px; color:var(--sub); line-height:1.35;}
+  .logo-doh{width:40px;height:40px;border-radius:50%;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:800;text-align:center;line-height:1;flex:none;}
+
+  .btn{display:flex; align-items:center; justify-content:center; gap:7px; width:100%; text-align:center;
+    background:var(--ink); color:#fff; border:none; border-radius:14px; padding:15px; font-size:15px; font-weight:700; font-family:'Manrope'; cursor:pointer;}
+  .btn.green{background:var(--green);}
+  .btn-ghost{background:#fff; color:var(--ink); border:1.5px solid var(--line);}
+  .branchlink{display:flex; align-items:center; justify-content:center; gap:4px; font-size:12px; color:#9aa0ac; margin-top:12px; cursor:pointer;}
+
+  .demo{border:1.5px dashed #9aa0ac; background:#fafbfc;}
+  .tag{display:inline-flex; align-items:center; gap:5px; font-family:'Manrope'; font-size:11px; font-weight:800; letter-spacing:.4px; padding:4px 9px; border-radius:30px;}
+  .tag.demo-t{background:#eef1f6; color:#48506a;}
+  .tag.green-t{background:var(--green-bg); color:var(--green);}
+  .tag.amber-t{background:var(--amber-bg); color:var(--amber);}
+  .vbal{font-size:24px; font-weight:600;}
+  .greenpill{display:inline-flex; align-items:center; gap:4px; background:var(--green-bg); color:var(--green); font-weight:700; font-size:12px; padding:4px 10px; border-radius:30px; font-family:'Manrope'; white-space:nowrap;}
+  .mini{display:flex; align-items:flex-end; gap:2px; height:30px;}
+  .mini i{flex:1; background:var(--blue); border-radius:2px 2px 0 0;}
+  .mini i.g{background:var(--green);}
+  .prog{height:7px; background:var(--line); border-radius:8px; overflow:hidden; margin-top:6px;}
+  .prog i{display:block; height:100%; background:var(--green);}
+  .prog i.amber{background:var(--amber);}
+  .micro{font-size:11px; color:#9aa0ac; line-height:1.4;}
+  .dots{display:flex; gap:7px; align-items:center;}
+  .dot{width:11px;height:11px;border-radius:50%;background:var(--green);}
+  .dot.off{background:#d7dbe2;}
+
+  .sheet{margin-top:auto; background:#fff; border-radius:22px 22px 0 0; padding:22px 18px 26px; box-shadow:0 -10px 40px rgba(0,0,0,.12);}
+  .grip{width:40px;height:4px;border-radius:4px;background:#d7dbe2;margin:0 auto 18px;}
+  .amount-in{background:var(--bg); border-radius:14px; padding:16px; display:flex; justify-content:space-between; align-items:center; font-size:26px; font-weight:600;}
+  .quick{display:flex; gap:8px; margin:14px 0 18px;}
+  .quick div{flex:1; text-align:center; background:var(--bg); border-radius:10px; padding:9px; font-size:13px; font-weight:600; color:var(--sub);}
+  .quick div.sel{background:#e7ecff; color:#2b44b6;}
+
+  .succ{flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:30px; gap:10px;}
+  .succ .ring{width:96px;height:96px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin-bottom:8px;}
+  .succ h2{font-size:26px; font-weight:800; margin:0;}
+  .succ p{color:var(--sub); font-size:15px; margin:0; line-height:1.5;}
+  .bignum{color:var(--green); font-weight:800;}
+
+  .stat2{display:flex; gap:30px;}
+  .stat2 .k{font-size:13px; color:var(--sub);}
+  .stat2 .v{font-size:19px; font-weight:800; font-family:'Manrope'; margin-top:2px; display:flex; align-items:center; gap:6px;}
+  .seclabel{font-size:11px; font-weight:800; letter-spacing:.5px; color:#9aa0ac; font-family:'Manrope'; display:flex; align-items:center; gap:6px;}
+  .months{display:flex; gap:8px;}
+  .mon{flex:1; text-align:center;}
+  .mdot{width:100%; aspect-ratio:1; border-radius:13px; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:800; font-family:'Manrope'; margin-bottom:6px;}
+  .mdot.ok{background:var(--green-bg); color:var(--green);}
+  .mdot.super{background:linear-gradient(135deg,#FF7A3D,var(--orange)); color:#fff;}
+  .mdot.now{background:#fff; border:2px solid var(--ink); color:var(--ink);}
+  .mdot.warn{background:var(--amber-bg); color:var(--amber); border:1.5px dashed var(--amber);}
+  .mdot.lock{background:#eceef2; color:#c2c6d0;}
+  .mname{font-size:11px; color:var(--sub); font-weight:600;}
+  .mname.cur{color:var(--ink); font-weight:800;}
+  .weeks{display:flex; gap:8px;}
+  .wk{flex:1; border-radius:14px; padding:12px 4px; text-align:center; border:1.5px solid #edeff3;}
+  .wk.done{background:var(--green-bg); border-color:#bfe6c6;}
+  .wk.now{background:#f3f5f9; border-color:var(--ink);}
+  .wk.urgent{background:var(--amber-bg); border-color:var(--amber);}
+  .wk .wn{font-size:11px; color:var(--sub); font-weight:700;}
+  .wk .wi{display:flex; align-items:center; justify-content:center; height:22px; margin:5px 0 3px; font-size:16px; font-weight:800;}
+  .wk .wr{font-size:10px; color:#9aa0ac;}
+  .super-banner{background:linear-gradient(135deg,#fff3ec,#fff9ef); border:1px solid var(--gold); border-radius:14px; padding:12px 14px; font-size:13px; line-height:1.4; display:flex; gap:9px; align-items:flex-start;}
+  .warn-banner{background:var(--amber-bg); border:1px solid var(--amber); border-radius:14px; padding:12px 14px; font-size:13px; line-height:1.4; display:flex; gap:9px; align-items:flex-start; color:#7a5a12;}
+  .levelcard{background:linear-gradient(135deg,#eef2ff,#eefcf2); border:1px solid var(--line); border-radius:16px; padding:16px;}
+  .levelcard.frozen{background:#f4f7fb; border-color:#d3deea;}
+  .lvrow{display:flex; align-items:center; margin-top:10px;}
+  .lvn{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;font-family:'Manrope';}
+  .lvn.done{background:var(--green); color:#fff;} .lvn.now{background:var(--ink); color:#fff; box-shadow:0 0 0 4px #e2e6f0;}
+  .lvn.lock{background:#e3e6ec; color:#aeb3c0;} .lvn.fall{background:#fff; border:2px solid var(--amber); color:var(--amber);}
+  .lvseg{flex:1; height:3px; background:#e3e6ec;} .lvseg.on{background:var(--green);}
+  .gift{margin-top:12px; display:flex; align-items:center; gap:10px; background:#fff; border:1px dashed #c7d0f5; border-radius:12px; padding:10px 12px;}
+  .share{display:inline-flex; align-items:center; gap:6px; border:1.5px solid var(--line); border-radius:30px; padding:7px 12px; font-size:13px; font-weight:700; font-family:'Manrope'; cursor:pointer;}
+
+  .hint{color:#7a8190; font-size:12px; margin-top:14px; max-width:430px; text-align:center; line-height:1.6;}
+</style>
+</head>
+<body>
+
+<!-- ===== SVG icon sprite ===== -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="ic-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="ic-chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="ic-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 01-3.4 0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="ic-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="ic-minus" viewBox="0 0 24 24"><path d="M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="ic-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 11.5v4.5M12 8h.01" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="ic-share" viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 13v5a2 2 0 002 2h10a2 2 0 002-2v-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="ic-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="ic-flame" viewBox="0 0 24 24"><path d="M13 2c.5 3.5 4 4.8 4 8.5a5 5 0 01-10 0c0-2 .8-3.2 1.6-4.2.2 1.4 1 2.3 2 2.6-.3-2.6.8-5.3 2.4-6.9z" fill="currentColor"/></symbol>
+  <symbol id="ic-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="3.8" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></symbol>
+  <symbol id="ic-gift" viewBox="0 0 24 24"><path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 7C12 7 10.5 3 8.3 4c-1.8.8-.3 3 3.7 3zM12 7c0 0 1.5-4 3.7-3 1.8.8.3 3-3.7 3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+  <symbol id="ic-play" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z" fill="currentColor"/></symbol>
+  <symbol id="ic-star" viewBox="0 0 24 24"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9 6.8 19.6l1-5.8-4.3-4.1 5.9-.9z" fill="currentColor"/></symbol>
+  <symbol id="ic-snow" viewBox="0 0 24 24"><path d="M12 2v20M3.2 7l17.6 10M20.8 7L3.2 17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="ic-warn" viewBox="0 0 24 24"><path d="M12 3.5l8.7 15.5H3.3z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 10v4.2M12 17h.01" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="ic-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 7.5v9M9.8 10h3.2a1.6 1.6 0 010 3.2H9.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+</defs></svg>
+
+<div class="topbar">
+  <div class="chip active" onclick="jump('s1',this)">Шаг 1<small>Демо-счёт</small></div>
+  <div class="chip" onclick="jump('s5',this)">Шаг 2<small>Челлендж</small></div>
+  <div class="chip" onclick="jump('s7',this)">Шаг 3<small>Геймификация</small></div>
+</div>
+
+<div class="phone">
+
+  <!-- ============ S1: Демо — приглашение ============ -->
+  <div class="screen show" id="s1">
+    <div class="hdr"><div class="iconbtn"><svg class="i"><use href="#ic-back"/></svg></div><div class="iconbtn"><svg class="i"><use href="#ic-bell"/></svg></div></div>
+    <div class="pagetitle">Финподушка</div>
+    <div class="content">
+      <div class="seg"><div class="on">О счёте</div><div>История</div><div>Документы</div></div>
+      <div class="card">
+        <div class="bal-row">
+          <div><div class="lab">Баланс</div><div class="bal">0 ₽</div></div>
+          <div class="pill">до 16% <svg class="i" style="width:16px;height:16px"><use href="#ic-info"/></svg></div>
+        </div>
+        <div class="actions" style="margin-top:16px">
+          <div class="act"><div class="circ"><svg class="i" style="width:22px;height:22px"><use href="#ic-plus"/></svg></div><span>Пополнить</span></div>
+          <div class="act"><div class="circ"><svg class="i" style="width:22px;height:22px"><use href="#ic-minus"/></svg></div><span>Вывести</span></div>
+        </div>
+      </div>
+      <div class="card demo">
+        <span class="tag demo-t"><svg class="i" style="width:13px;height:13px"><use href="#ic-play"/></svg> ДЕМО-СЧЁТ</span>
+        <div style="font-size:16px; font-weight:700; font-family:'Manrope'; margin:10px 0 4px; line-height:1.35">
+          Запустите демо-счёт — дадим виртуальные 100 000 ₽ и 14 дней покажем, как растёт доход под 13% годовых</div>
+        <div style="display:flex; align-items:center; gap:10px; margin:12px 0">
+          <span class="greenpill">≈ 498 ₽ за 14 дней</span>
+          <div class="mini" style="flex:1"><i style="height:25%"></i><i style="height:38%"></i><i style="height:52%"></i><i style="height:66%"></i><i class="g" style="height:90%"></i></div>
+        </div>
+        <button class="btn" onclick="jump('s2')"><svg class="i" style="width:18px;height:18px"><use href="#ic-play"/></svg> Запустить демо-счёт и получить доход</button>
+        <div class="micro" style="text-align:center; margin-top:8px">а потом пополните на 10 000 ₽ — и доход станет реальным</div>
+      </div>
+      <div>
+        <div class="sectitle" style="margin-bottom:14px">Стратегия</div>
+        <div class="listcard"><div class="logo-doh">ДОХ<br>ОДЪ</div><div style="flex:1"><div class="t">ДОХОДЪ — Биржевая копилка</div></div><svg class="i" style="color:var(--sub)"><use href="#ic-chev"/></svg></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ S2: Демо — запущен ============ -->
+  <div class="screen" id="s2">
+    <div class="hdr"><div class="iconbtn"><svg class="i"><use href="#ic-back"/></svg></div><div class="iconbtn"><svg class="i"><use href="#ic-bell"/></svg></div></div>
+    <div class="pagetitle">Финподушка</div>
+    <div class="content">
+      <div class="seg"><div class="on">О счёте</div><div>История</div><div>Документы</div></div>
+      <div class="card">
+        <div class="bal-row">
+          <div><div class="lab">Баланс</div><div class="bal">0 ₽</div></div>
+          <div class="pill">до 16% <svg class="i" style="width:16px;height:16px"><use href="#ic-info"/></svg></div>
+        </div>
+        <div class="actions" style="margin-top:16px">
+          <div class="act"><div class="circ"><svg class="i" style="width:22px;height:22px"><use href="#ic-plus"/></svg></div><span>Пополнить</span></div>
+          <div class="act"><div class="circ"><svg class="i" style="width:22px;height:22px"><use href="#ic-minus"/></svg></div><span>Вывести</span></div>
+        </div>
+      </div>
+      <div class="card demo">
+        <div style="display:flex; justify-content:space-between; align-items:center">
+          <span class="tag demo-t"><svg class="i" style="width:13px;height:13px"><use href="#ic-play"/></svg> ДЕМО-СЧЁТ</span>
+          <span class="micro">день 8 из 14</span>
+        </div>
+        <div class="lab" style="margin-top:10px">виртуальный баланс</div>
+        <div class="vbal">100 000 ₽</div>
+        <div style="display:flex; gap:18px; margin-top:4px">
+          <div><div class="micro">сегодня</div><div class="pos">+35,6 ₽</div></div>
+          <div><div class="micro">ставка</div><div style="color:var(--ink); font-weight:500; font-size:14px">13%</div></div>
+        </div>
+        <div class="mini" style="height:40px; margin-top:10px"><i style="height:28%"></i><i style="height:40%"></i><i style="height:50%"></i><i style="height:62%"></i><i style="height:74%"></i><i class="g" style="height:88%"></i></div>
+        <div class="micro" style="margin-top:10px; color:var(--sub)">демо-доход накоплен: <b style="color:var(--green)">285 ₽</b> из ~498 ₽</div>
+        <div class="prog"><i style="width:57%"></i></div>
+        <button class="btn" style="margin-top:14px" onclick="jump('s3')">Пополнить 10 000 ₽ → забрать 498 ₽</button>
+        <div class="branchlink" onclick="jump('s2c')">Если не пополнить за 14 дней <svg class="i" style="width:14px;height:14px"><use href="#ic-chev"/></svg></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ S2c: Демо завершён, не пополнил (состояние 3) ============ -->
+  <div class="screen" id="s2c">
+    <div class="hdr"><div class="iconbtn" onclick="jump('s2')"><svg class="i"><use href="#ic-back"/></svg></div><div class="iconbtn"><svg class="i"><use href="#ic-bell"/></svg></div></div>
+    <div class="pagetitle">Финподушка</div>
+    <div class="content">
+      <div class="seg"><div class="on">О счёте</div><div>История</div><div>Документы</div></div>
+      <div class="card">
+        <div class="bal-row">
+          <div><div class="lab">Баланс</div><div class="bal">0 ₽</div></div>
+          <div class="pill">до 16% <svg class="i" style="width:16px;height:16px"><use href="#ic-info"/></svg></div>
+        </div>
+        <div class="actions" style="margin-top:16px">
+          <div class="act"><div class="circ"><svg class="i" style="width:22px;height:22px"><use href="#ic-plus"/></svg></div><span>Пополнить</span></div>
+          <div class="act"><div class="circ"><svg class="i" style="width:22px;height:22px"><use href="#ic-minus"/></svg></div><span>Вывести</span></div>
+        </div>
+      </div>
+      <div class="card demo">
+        <div style="display:flex; justify-content:space-between; align-items:center">
+          <span class="tag demo-t"><svg class="i" style="width:13px;height:13px"><use href="#ic-play"/></svg> ДЕМО-СЧЁТ</span>
+          <span class="tag amber-t">завершён</span>
+        </div>
+        <div class="lab" style="margin-top:12px">накоплено в демо</div>
+        <div class="vbal" style="color:var(--green)">498 ₽ ждут вас</div>
+        <div style="font-size:14px; color:var(--sub); margin-top:8px; line-height:1.45">
+          Демо-период закончился. Пополните Финподушку на 10 000 ₽ — и заберите доход реальными деньгами.</div>
+        <button class="btn green" style="margin-top:14px" onclick="jump('s3')">Пополнить 10 000 ₽ → забрать 498 ₽</button>
+        <button class="btn btn-ghost" style="margin-top:10px" onclick="jump('s2')"><svg class="i" style="width:18px;height:18px"><use href="#ic-play"/></svg> Запустить демо ещё раз</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ S3: Пополнение (из демо) ============ -->
+  <div class="screen" id="s3" style="background:rgba(15,17,24,.35)">
+    <div class="hdr" style="background:transparent; box-shadow:none"><div class="iconbtn" onclick="jump('s2')"><svg class="i" style="color:#fff"><use href="#ic-back"/></svg></div></div>
+    <div class="sheet">
+      <div class="grip"></div>
+      <div style="font-size:20px; font-weight:800; font-family:'Manrope'; margin-bottom:4px">Пополнить Финподушку</div>
+      <div class="lab" style="margin-bottom:16px">заберите 498 ₽ из демо при пополнении от 10 000 ₽</div>
+      <div class="amount-in"><span>10 000 ₽</span><svg class="i" style="color:var(--sub)"><use href="#ic-minus"/></svg></div>
+      <div class="quick"><div>5 000</div><div class="sel">10 000</div><div>25 000</div><div>50 000</div></div>
+      <button class="btn green" onclick="jump('s4')">Пополнить 10 000 ₽</button>
+    </div>
+  </div>
+
+  <!-- ============ S4: Успех +498 ============ -->
+  <div class="screen" id="s4">
+    <div class="succ">
+      <div class="ring" style="background:var(--green-bg); color:var(--green)"><svg class="i" style="width:50px;height:50px"><use href="#ic-check"/></svg></div>
+      <h2>Готово!</h2>
+      <p>Подушка пополнена на 10 000 ₽.<br>Демо-доход <span class="bignum">+498 ₽</span> зачислен реальными.</p>
+      <p style="margin-top:8px">Теперь пополняйте каждый месяц — и держите повышенную ставку.</p>
+      <button class="btn" style="margin-top:22px; width:auto; padding:15px 36px" onclick="jump('s5')">Смотреть челлендж</button>
+    </div>
+  </div>
+
+  <!-- ============ S5: Челлендж (Шаг 2) ============ -->
+  <div class="screen" id="s5">
+    <div class="hdr"><div class="iconbtn"><svg class="i"><use href="#ic-back"/></svg></div><div class="iconbtn"><svg class="i"><use href="#ic-bell"/></svg></div></div>
+    <div class="pagetitle">Финподушка</div>
+    <div class="content">
+      <div class="seg"><div class="on">О счёте</div><div>История</div><div>Документы</div></div>
+      <div class="card">
+        <div class="bal-row">
+          <div><div class="lab">Баланс</div><div class="bal">10 498 ₽</div><div class="pos">+498 ₽ из демо</div></div>
+          <div class="pill" style="border-color:#bfe6c6; background:var(--green-bg)">16% <svg class="i" style="width:16px;height:16px"><use href="#ic-info"/></svg></div>
+        </div>
+        <div class="chart">
+          <div class="bar"><div class="b" style="height:30%"></div></div>
+          <div class="bar"><div class="b" style="height:36%"></div></div>
+          <div class="bar"><div class="c" style="height:2%"></div><div class="b" style="height:42%"></div></div>
+          <div class="bar"><div class="c" style="height:3%"></div><div class="b" style="height:50%"></div></div>
+          <div class="bar"><div class="c" style="height:3%"></div><div class="b" style="height:58%"></div></div>
+          <div class="bar"><div class="c" style="height:4%"></div><div class="b" style="height:66%"></div></div>
+          <div class="bar"><div class="c" style="height:5%"></div><div class="b" style="height:74%"></div></div>
+          <div class="bar"><div class="c" style="height:6%"></div><div class="b" style="height:88%"></div></div>
+        </div>
+        <div class="actions" style="margin-top:16px">
+          <div class="act"><div class="circ"><svg class="i" style="width:22px;height:22px"><use href="#ic-plus"/></svg></div><span>Пополнить</span></div>
+          <div class="act"><div class="circ"><svg class="i" style="width:22px;height:22px"><use href="#ic-minus"/></svg></div><span>Вывести</span></div>
+        </div>
+      </div>
+      <div class="card" style="border:1.5px solid #bfe6c6">
+        <div style="display:flex; justify-content:space-between; align-items:center">
+          <span class="tag green-t"><svg class="i" style="width:13px;height:13px"><use href="#ic-flame"/></svg> СЕРИЯ ПОПОЛНЕНИЙ</span>
+          <span class="micro">1 из 2 месяцев</span>
+        </div>
+        <div style="font-size:16px; font-weight:700; font-family:'Manrope'; margin:10px 0 8px">Ставка 13% + 3% за серию = 16%</div>
+        <div class="dots" style="margin-bottom:10px"><div class="dot"></div><div class="dot off"></div>
+          <span class="micro" style="margin-left:6px; color:var(--sub)">держи серию — держишь надбавку</span></div>
+        <div style="background:var(--gold-bg); border:1px solid var(--gold); border-radius:10px; padding:9px 11px; display:flex; gap:8px; align-items:center">
+          <svg class="i" style="width:18px;height:18px; color:var(--amber)"><use href="#ic-coin"/></svg>
+          <div style="font-size:13px; font-weight:600">Бонус копится в копилке — 250 ₽ за месяц, до 500 ₽ за серию</div>
+        </div>
+        <button class="btn" style="margin-top:14px" onclick="jump('s5a')">Пополнить и удержать +3%</button>
+        <div class="micro" style="margin-top:9px">Пропустишь месяц — надбавка сгорает, накопленный бонус теряется. Бонус за серию ограничен 250 ₽ в месяц.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ S5a: Пополнение в челлендже ============ -->
+  <div class="screen" id="s5a" style="background:rgba(15,17,24,.35)">
+    <div class="hdr" style="background:transparent; box-shadow:none"><div class="iconbtn" onclick="jump('s5')"><svg class="i" style="color:#fff"><use href="#ic-back"/></svg></div></div>
+    <div class="sheet">
+      <div class="grip"></div>
+      <div style="font-size:20px; font-weight:800; font-family:'Manrope'; margin-bottom:4px">Пополнить Финподушку</div>
+      <div class="lab" style="margin-bottom:16px">пополните в этом месяце — продлите серию и удержите ставку 16%</div>
+      <div class="amount-in"><span>10 000 ₽</span><svg class="i" style="color:var(--sub)"><use href="#ic-minus"/></svg></div>
+      <div class="quick"><div>5 000</div><div class="sel">10 000</div><div>25 000</div><div>50 000</div></div>
+      <button class="btn green" onclick="jump('s5b')">Пополнить 10 000 ₽</button>
+    </div>
+  </div>
+
+  <!-- ============ S5b: Статус после пополнения в челлендже ============ -->
+  <div class="screen" id="s5b">
+    <div class="succ">
+      <div class="ring" style="background:var(--orange-bg); color:var(--orange)"><svg class="i" style="width:48px;height:48px"><use href="#ic-flame"/></svg></div>
+      <h2>Месяц закрыт!</h2>
+      <p>Пополнение засчитано. Серия продлена — <b>2 месяца подряд</b>.</p>
+      <div class="dots" style="justify-content:center; margin:4px 0 8px"><div class="dot"></div><div class="dot"></div></div>
+      <p>Челлендж пройден: <span class="bignum">+500 ₽</span> из бонусной копилки зачислены на счёт.</p>
+      <p style="margin-top:8px">Дальше — просто держите серию. Следите за ней на главной.</p>
+      <button class="btn" style="margin-top:22px; width:auto; padding:15px 36px" onclick="jump('s7')">На главную</button>
+    </div>
+  </div>
+
+  <!-- ============ S7: Главная с активной серией ============ -->
+  <div class="screen" id="s7">
+    <div class="hdr"><div class="iconbtn"><svg class="i"><use href="#ic-back"/></svg></div><div class="iconbtn"><svg class="i"><use href="#ic-bell"/></svg></div></div>
+    <div class="pagetitle">Финподушка</div>
+    <div class="content">
+      <div class="seg"><div class="on">О счёте</div><div>История</div><div>Документы</div></div>
+      <div class="card">
+        <div class="bal-row">
+          <div><div class="lab">Баланс</div><div class="bal">38 240 ₽</div><div class="pos">+4 120 ₽</div></div>
+          <div class="pill" style="border-color:#bfe6c6; background:var(--green-bg)">16% <svg class="i" style="width:16px;height:16px"><use href="#ic-info"/></svg></div>
+        </div>
+        <div class="chart">
+          <div class="bar"><div class="b" style="height:26%"></div></div>
+          <div class="bar"><div class="c" style="height:2%"></div><div class="b" style="height:32%"></div></div>
+          <div class="bar"><div class="c" style="height:3%"></div><div class="b" style="height:40%"></div></div>
+          <div class="bar"><div class="c" style="height:3%"></div><div class="b" style="height:46%"></div></div>
+          <div class="bar"><div class="c" style="height:4%"></div><div class="b" style="height:55%"></div></div>
+          <div class="bar"><div class="c" style="height:5%"></div><div class="b" style="height:63%"></div></div>
+          <div class="bar"><div class="c" style="height:6%"></div><div class="b" style="height:72%"></div></div>
+          <div class="bar"><div class="c" style="height:7%"></div><div class="b" style="height:90%"></div></div>
+        </div>
+        <div class="actions" style="margin-top:16px">
+          <div class="act"><div class="circ"><svg class="i" style="width:22px;height:22px"><use href="#ic-plus"/></svg></div><span>Пополнить</span></div>
+          <div class="act"><div class="circ"><svg class="i" style="width:22px;height:22px"><use href="#ic-minus"/></svg></div><span>Вывести</span></div>
+        </div>
+      </div>
+      <div class="streak-entry" onclick="jump('s6')" style="background:linear-gradient(135deg,#fff3ec,#fff9ef); border:1px solid var(--gold); border-radius:16px; padding:14px 16px; display:flex; align-items:center; gap:12px; cursor:pointer">
+        <div style="width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#FF7A3D,var(--orange));display:flex;align-items:center;justify-content:center;color:#fff;flex:none"><svg class="i" style="width:24px;height:24px"><use href="#ic-flame"/></svg></div>
+        <div style="flex:1">
+          <div style="font-size:16px; font-weight:800; font-family:'Manrope'">Серия · 5 месяцев</div>
+          <div style="color:var(--sub); font-size:13px">Уровень «Хранитель» · июнь — 2 из 4 недель</div>
+        </div>
+        <svg class="i" style="color:var(--sub)"><use href="#ic-chev"/></svg>
+      </div>
+      <div>
+        <div class="sectitle" style="margin-bottom:14px">Поможем накопить <span class="link">Создать <svg class="i" style="width:18px;height:18px"><use href="#ic-chev"/></svg></span></div>
+        <div class="listcard"><div class="ic"><svg class="i"><use href="#ic-target"/></svg></div><div style="flex:1"><div class="t">Квартира мечты</div><div class="d">накоплено 38 240 из 200 000 ₽</div></div><svg class="i" style="color:var(--sub)"><use href="#ic-chev"/></svg></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ S6: Экран серии (Шаг 3) ============ -->
+  <div class="screen" id="s6">
+    <div class="hdr"><div class="iconbtn" onclick="jump('s7')"><svg class="i"><use href="#ic-back"/></svg></div><div class="share"><svg class="i" style="width:18px;height:18px"><use href="#ic-share"/></svg> Поделиться</div></div>
+    <div class="pagetitle">Серия</div>
+    <div class="content">
+      <div class="stat2">
+        <div><div class="k">Ваша серия</div><div class="v">5 месяцев <svg class="i" style="width:18px;height:18px; color:var(--orange)"><use href="#ic-flame"/></svg></div></div>
+        <div><div class="k">Пополнений в серии</div><div class="v">23</div></div>
+      </div>
+      <div>
+        <div class="seclabel" style="margin-bottom:10px">МЕСЯЦЫ СЕРИИ</div>
+        <div class="months">
+          <div class="mon"><div class="mdot ok"><svg class="i" style="width:18px;height:18px"><use href="#ic-check"/></svg></div><div class="mname">Фев</div></div>
+          <div class="mon"><div class="mdot super"><svg class="i" style="width:17px;height:17px"><use href="#ic-flame"/></svg></div><div class="mname">Мар</div></div>
+          <div class="mon"><div class="mdot ok"><svg class="i" style="width:18px;height:18px"><use href="#ic-check"/></svg></div><div class="mname">Апр</div></div>
+          <div class="mon"><div class="mdot super"><svg class="i" style="width:17px;height:17px"><use href="#ic-flame"/></svg></div><div class="mname">Май</div></div>
+          <div class="mon"><div class="mdot now">2/4</div><div class="mname cur">Июн</div></div>
+          <div class="mon"><div class="mdot lock">·</div><div class="mname">Июл</div></div>
+        </div>
+      </div>
+      <div>
+        <div class="seclabel" style="margin-bottom:10px">ИЮНЬ — НЕДЕЛИ (закрой все 4 → СУПЕР)</div>
+        <div class="weeks">
+          <div class="wk done"><div class="wn">1–7</div><div class="wi" style="color:var(--green)"><svg class="i" style="width:16px;height:16px"><use href="#ic-check"/></svg></div><div class="wr">есть</div></div>
+          <div class="wk done"><div class="wn">8–14</div><div class="wi" style="color:var(--green)"><svg class="i" style="width:16px;height:16px"><use href="#ic-check"/></svg></div><div class="wr">есть</div></div>
+          <div class="wk now"><div class="wn">15–21</div><div class="wi">₽</div><div class="wr">сейчас</div></div>
+          <div class="wk"><div class="wn">22–30</div><div class="wi" style="color:#cdd2da">○</div><div class="wr">впереди</div></div>
+        </div>
+      </div>
+      <div class="super-banner"><svg class="i" style="width:18px;height:18px; color:var(--orange)"><use href="#ic-star"/></svg><div>Закрой все недели июня → месяц станет <b>СУПЕР</b>: ×2 к прогрессу уровня.</div></div>
+      <button class="btn">Пополнить — закрыть неделю</button>
+      <div class="levelcard">
+        <div style="display:flex; justify-content:space-between; align-items:baseline">
+          <span class="seclabel" style="color:var(--ink)"><svg class="i" style="width:15px;height:15px; color:var(--amber)"><use href="#ic-star"/></svg> УРОВЕНЬ · ХРАНИТЕЛЬ</span>
+          <span class="micro" style="color:var(--sub)">растёт с серией</span>
+        </div>
+        <div class="lvrow">
+          <div class="lvn done">1</div><div class="lvseg on"></div><div class="lvn now">2</div><div class="lvseg"></div><div class="lvn lock">3</div><div class="lvseg"></div><div class="lvn lock">4</div>
+        </div>
+        <div class="micro" style="margin-top:8px; color:var(--sub)">до уровня «Мастер»: ещё <b>1 месяц</b> серии</div>
+        <div class="gift"><svg class="i" style="width:20px;height:20px; color:#5566cc"><use href="#ic-gift"/></svg><div style="font-size:13px; font-weight:700; font-family:'Manrope'">На уровнях открываются награды</div></div>
+      </div>
+      <div class="branchlink" onclick="jump('s6b')">Что произойдёт при срыве серии <svg class="i" style="width:14px;height:14px"><use href="#ic-chev"/></svg></div>
+    </div>
+  </div>
+
+  <!-- ============ S6b: Срыв серии — заморозка ============ -->
+  <div class="screen" id="s6b">
+    <div class="hdr"><div class="iconbtn" onclick="jump('s6')"><svg class="i"><use href="#ic-back"/></svg></div><div class="share"><svg class="i" style="width:18px;height:18px"><use href="#ic-share"/></svg> Поделиться</div></div>
+    <div class="pagetitle">Серия</div>
+    <div class="content">
+      <div class="stat2">
+        <div><div class="k">Ваша серия</div><div class="v" style="color:var(--amber)">Заморожена <svg class="i" style="width:18px;height:18px; color:var(--amber)"><use href="#ic-snow"/></svg></div></div>
+        <div><div class="k">Осталось времени</div><div class="v">6 дней</div></div>
+      </div>
+      <div class="warn-banner"><svg class="i" style="width:18px;height:18px; color:var(--amber)"><use href="#ic-warn"/></svg><div>В июле ещё не было пополнения. Серия заморожена на неделю — пополни <b>до 7 июля</b>, иначе уровень упадёт на шаг.</div></div>
+      <div>
+        <div class="seclabel" style="margin-bottom:10px">МЕСЯЦЫ СЕРИИ</div>
+        <div class="months">
+          <div class="mon"><div class="mdot ok"><svg class="i" style="width:18px;height:18px"><use href="#ic-check"/></svg></div><div class="mname">Мар</div></div>
+          <div class="mon"><div class="mdot super"><svg class="i" style="width:17px;height:17px"><use href="#ic-flame"/></svg></div><div class="mname">Апр</div></div>
+          <div class="mon"><div class="mdot ok"><svg class="i" style="width:18px;height:18px"><use href="#ic-check"/></svg></div><div class="mname">Май</div></div>
+          <div class="mon"><div class="mdot ok"><svg class="i" style="width:18px;height:18px"><use href="#ic-check"/></svg></div><div class="mname">Июн</div></div>
+          <div class="mon"><div class="mdot warn"><svg class="i" style="width:16px;height:16px"><use href="#ic-snow"/></svg></div><div class="mname cur" style="color:var(--amber)">Июл</div></div>
+          <div class="mon"><div class="mdot lock">·</div><div class="mname">Авг</div></div>
+        </div>
+      </div>
+      <div class="levelcard frozen">
+        <div style="display:flex; justify-content:space-between; align-items:baseline">
+          <span class="seclabel" style="color:var(--ink)"><svg class="i" style="width:15px;height:15px; color:var(--sub)"><use href="#ic-snow"/></svg> УРОВЕНЬ ЗАМОРОЖЕН</span>
+          <span class="micro" style="color:var(--sub)">Хранитель · ур. 2</span>
+        </div>
+        <div class="lvrow">
+          <div class="lvn done">1</div><div class="lvseg on"></div><div class="lvn fall">2</div><div class="lvseg"></div><div class="lvn lock">3</div><div class="lvseg"></div><div class="lvn lock">4</div>
+        </div>
+        <div class="micro" style="margin-top:8px; color:#a06a12">если не пополнить за неделю: «Хранитель» → «Новичок» (шаг вниз)</div>
+      </div>
+      <button class="btn green" onclick="jump('s6')"><svg class="i" style="width:18px;height:18px"><use href="#ic-flame"/></svg> Пополнить — разморозить серию</button>
+    </div>
+  </div>
+
+</div>
+
+<div class="hint">Кликабельный жизненный цикл клиента на реальном дизайне ФинПодушки (Figma).<br>
+Демо (0 ₽) → пополнение 10 000 ₽ → +498 ₽ → челлендж надбавки → пополнение → «месяц закрыт» → главная с активной серией → экран серии.<br>
+Ветки: «демо завершён + дозапуск» (из экрана демо) · «срыв серии: заморозка → падение уровня» (из экрана серии).</div>
+
+<script>
+  function jump(id, chip){
+    document.querySelectorAll('.screen').forEach(s=>s.classList.remove('show'));
+    var el=document.getElementById(id); el.classList.add('show'); el.scrollTop=0;
+    var map={s1:0,s2:0,s2c:0,s3:0,s4:0,s5:1,s5a:1,s5b:1,s7:2,s6:2,s6b:2};
+    document.querySelectorAll('.chip').forEach((c,i)=>c.classList.toggle('active', i===map[id]));
+  }
+</script>
+</body>
+</html>
