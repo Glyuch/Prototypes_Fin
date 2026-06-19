@@ -513,6 +513,17 @@
     var map={s1:0,s2:0,s2c:0,s3:0,s4:0,s5:1,s5a:1,s5b:1,s7:2,s6:2,s6b:2};
     document.querySelectorAll('.chip').forEach((c,i)=>c.classList.toggle('active', i===map[id]));
   }
+  // URL-навигация и режим чистой съёмки: ?bare=1#s5
+  (function(){
+    var p = new URLSearchParams(location.search);
+    if (location.hash) { var id = location.hash.slice(1); if (document.getElementById(id)) jump(id); }
+    if (p.get('bare')) {
+      document.querySelectorAll('.topbar, .hint').forEach(function(e){ e.style.display='none'; });
+      document.body.style.background='#e9edf3';
+      document.body.style.padding='18px';
+      document.querySelector('.phone').style.boxShadow='0 10px 30px rgba(0,0,0,.18)';
+    }
+  })();
 </script>
 </body>
 </html>
