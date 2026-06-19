@@ -75,7 +75,11 @@
     background:var(--ink); color:#fff; border:none; border-radius:14px; padding:15px; font-size:15px; font-weight:700; font-family:'Manrope'; cursor:pointer;}
   .btn.green{background:var(--green);}
   .btn-ghost{background:#fff; color:var(--ink); border:1.5px solid var(--line);}
-  .branchlink{display:flex; align-items:center; justify-content:center; gap:4px; font-size:12px; color:#9aa0ac; margin-top:12px; cursor:pointer;}
+  .branchlink{align-self:center; display:inline-flex; align-items:center; justify-content:center; gap:6px; font-size:13px; font-weight:700; font-family:'Manrope'; color:var(--sub); background:#fff; border:1.5px solid var(--line); border-radius:30px; padding:9px 16px; margin-top:6px; cursor:pointer;}
+  .branchlink svg{color:var(--amber);}
+  .bchip{font-family:'Manrope'; font-size:12px; font-weight:700; color:#cfd5e1; background:#161b25; border:1px dashed #3a4250; padding:7px 12px; border-radius:30px; cursor:pointer; display:inline-flex; align-items:center; gap:5px;}
+  .bchip:hover{border-color:#5a6478;}
+  .blabel{font-size:11px; color:#5a6172; font-family:'Manrope'; font-weight:800; letter-spacing:.6px; align-self:center;}
 
   .demo{border:1.5px dashed #9aa0ac; background:#fafbfc;}
   .tag{display:inline-flex; align-items:center; gap:5px; font-family:'Manrope'; font-size:11px; font-weight:800; letter-spacing:.4px; padding:4px 9px; border-radius:30px;}
@@ -172,6 +176,11 @@
   <div class="chip" onclick="jump('s5',this)">Шаг 2<small>Челлендж</small></div>
   <div class="chip" onclick="jump('s7',this)">Шаг 3<small>Геймификация</small></div>
 </div>
+<div class="topbar" style="margin-top:-8px">
+  <span class="blabel">ВЕТКИ:</span>
+  <div class="bchip" onclick="jump('s2c')"><svg class="i" style="width:14px;height:14px;color:var(--amber)"><use href="#ic-play"/></svg> Демо завершён</div>
+  <div class="bchip" onclick="jump('s6b')"><svg class="i" style="width:14px;height:14px;color:var(--amber)"><use href="#ic-snow"/></svg> Срыв серии</div>
+</div>
 
 <div class="phone">
 
@@ -184,7 +193,7 @@
       <div class="card">
         <div class="bal-row">
           <div><div class="lab">Баланс</div><div class="bal">0 ₽</div></div>
-          <div class="pill">до 16% <svg class="i" style="width:16px;height:16px"><use href="#ic-info"/></svg></div>
+          <div class="pill">13% <svg class="i" style="width:16px;height:16px"><use href="#ic-info"/></svg></div>
         </div>
         <div class="actions" style="margin-top:16px">
           <div class="act"><div class="circ"><svg class="i" style="width:22px;height:22px"><use href="#ic-plus"/></svg></div><span>Пополнить</span></div>
@@ -195,9 +204,8 @@
         <span class="tag demo-t"><svg class="i" style="width:13px;height:13px"><use href="#ic-play"/></svg> ДЕМО-СЧЁТ</span>
         <div style="font-size:16px; font-weight:700; font-family:'Manrope'; margin:10px 0 4px; line-height:1.35">
           Запустите демо-счёт — дадим виртуальные 100 000 ₽ и 14 дней покажем, как растёт доход под 13% годовых</div>
-        <div style="display:flex; align-items:center; gap:10px; margin:12px 0">
+        <div style="margin:12px 0">
           <span class="greenpill">≈ 498 ₽ за 14 дней</span>
-          <div class="mini" style="flex:1"><i style="height:25%"></i><i style="height:38%"></i><i style="height:52%"></i><i style="height:66%"></i><i class="g" style="height:90%"></i></div>
         </div>
         <button class="btn" onclick="jump('s2')"><svg class="i" style="width:18px;height:18px"><use href="#ic-play"/></svg> Запустить демо-счёт и получить доход</button>
         <div class="micro" style="text-align:center; margin-top:8px">а потом пополните на 10 000 ₽ — и доход станет реальным</div>
@@ -218,7 +226,7 @@
       <div class="card">
         <div class="bal-row">
           <div><div class="lab">Баланс</div><div class="bal">0 ₽</div></div>
-          <div class="pill">до 16% <svg class="i" style="width:16px;height:16px"><use href="#ic-info"/></svg></div>
+          <div class="pill">13% <svg class="i" style="width:16px;height:16px"><use href="#ic-info"/></svg></div>
         </div>
         <div class="actions" style="margin-top:16px">
           <div class="act"><div class="circ"><svg class="i" style="width:22px;height:22px"><use href="#ic-plus"/></svg></div><span>Пополнить</span></div>
@@ -254,7 +262,7 @@
       <div class="card">
         <div class="bal-row">
           <div><div class="lab">Баланс</div><div class="bal">0 ₽</div></div>
-          <div class="pill">до 16% <svg class="i" style="width:16px;height:16px"><use href="#ic-info"/></svg></div>
+          <div class="pill">13% <svg class="i" style="width:16px;height:16px"><use href="#ic-info"/></svg></div>
         </div>
         <div class="actions" style="margin-top:16px">
           <div class="act"><div class="circ"><svg class="i" style="width:22px;height:22px"><use href="#ic-plus"/></svg></div><span>Пополнить</span></div>
